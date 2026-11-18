@@ -37,6 +37,8 @@ HOMEWORK_VERDICTS = {
     'rejected': 'Работа проверена: у ревьюера есть замечания.',
 }
 
+REQUIRED_HOMEWORK_KEYS = ('homework_name', 'status')
+
 logging.basicConfig(
     level=logging.DEBUG,
     stream=sys.stdout,
@@ -116,19 +118,18 @@ def check_response(response):
             'В ответе API домашки под ключом "homeworks" пришёл объект типа '
             f'{type(homeworks).__name__} вместо списка.'
         )
+    if not homeworks:
+        logger.debug('В ответе API нет новых статусов домашней работы.')
     return homeworks
 
 
 def parse_status(homework):
     """Извлекает из информации о домашней работе её статус."""
-    if 'homework_name' not in homework:
-        raise MissingKeyError(
-            'В ответе API домашки отсутствует ключ "homework_name".'
-        )
-    if 'status' not in homework:
-        raise MissingKeyError(
-            'В ответе API домашки отсутствует ключ "status".'
-        )
+    for key in REQUIRED_HOMEWORK_KEYS:
+        if key not in homework:
+            raise MissingKeyError(
+                f'В ответе API домашки отсутствует ключ "{key}".'
+            )
     status = homework['status']
     if status not in HOMEWORK_VERDICTS:
         raise UnexpectedStatusError(
@@ -151,30 +152,26 @@ def main():
     logger.info('Бот запущен, интервал опроса API: %s секунд.', RETRY_PERIOD)
     bot = telebot.TeleBot(token=TELEGRAM_TOKEN)
     timestamp = int(time.time())
-    last_message = None
-    last_error_message = None
+    last_sent = {'status': None, 'error': None}
 
     while True:
         try:
             response = get_api_answer(timestamp)
             homeworks = check_response(response)
             timestamp = int(response.get('current_date') or time.time())
-            if not homeworks:
-                logger.debug(
-                    'В ответе API нет новых статусов домашней работы.'
-                )
-            else:
-                message = parse_status(homeworks[0])
-                if message != last_message:
-                    send_message(bot, message)
-                    last_message = message
-            last_error_message = None
+            message = parse_status(homeworks[0]) if homeworks else None
         except Exception as error:
             message = f'Сбой в работе программы: {error}'
             logger.error(message, exc_info=True)
-            if message != last_error_message:
-                send_message(bot, message)
-                last_error_message = message
+            key = 'error'
+        else:
+            last_sent['error'] = None
+            key = 'status'
+
+        if message is not None and message != last_sent[key]:
+            send_message(bot, message)
+            last_sent[key] = message
+
         time.sleep(RETRY_PERIOD)
 
 
