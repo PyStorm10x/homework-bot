@@ -3,12 +3,12 @@
 **Универсальный Telegram-бот для мониторинга: курсы валют и криптовалют,
 погода и статусы домашних работ Практикума — в одном боте.**
 
-[![CI/CD](https://github.com/OWNER/homework-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/PyStorm10x/homework-bot/actions/workflows/ci.yml)
+[![CI/CD](https://github.com/PyStorm10x/homework-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/PyStorm10x/homework-bot/actions/workflows/ci.yml)
 
 
 ## 🚀 Попробовать за 1 минуту
 
-1. Откройте бота в Telegram: **[@your_bot](https://t.me/your_bot)**
+1. Откройте бота в Telegram: **[@staholos_bot](https://t.me/staholos_bot)**
    *(замените на ссылку своего бота)*.
 2. Нажмите **/start**.
 3. Введите **/now USD** — получите текущий курс доллара.
