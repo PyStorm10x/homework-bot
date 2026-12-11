@@ -28,3 +28,11 @@ class APITypeError(HomeworkBotError, TypeError):
 
 class JSONDecodeError(APIResponseError):
     """Ответ API не удалось декодировать как JSON."""
+
+
+class SourceError(HomeworkBotError):
+    """Базовая ошибка при работе источника данных."""
+
+
+class SourceDataError(SourceError):
+    """Данные источника не соответствуют ожидаемой структуре."""
